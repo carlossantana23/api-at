@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
-const controller = require('../controllers/cadastroController');
+const cadastroController = require('../controllers/cadastroController');
 
-router.post('/', controller.criar);
-router.get('/', controller.listar);
-router.put('/:id', controller.atualizar);
-router.delete('/:id', controller.deletar);
+router.get('/', cadastroController.listar);
+router.post('/', cadastroController.criar);
+router.put('/:id', cadastroController.atualizar);
+router.delete('/:id', cadastroController.deletar);
 
 module.exports = router;

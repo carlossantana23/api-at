@@ -1,57 +1,48 @@
-const db = require('../config/db');
+const CadastroModel = require('../models/cadastroModel');
+const CadastroView = require('../views/cadastroView');
+
+exports.listar = async (req, res) => {
+  try {
+    const results = await CadastroModel.listarTodos();
+    return CadastroView.sucesso(res, 200, results);
+  } catch (err) {
+    return CadastroView.erro(res, 500, 'Erro ao listar cadastros');
+  }
+};
 
 exports.criar = async (req, res) => {
   try {
     const { nome, email } = req.body;
-    if (!nome || !email) {
-      return res.status(400).json({ erro: 'Nome e email são obrigatórios' });
-    }
-    const [result] = await db.query(
-      'INSERT INTO cadastros (nome, email) VALUES (?, ?)',
-      [nome, email]
-    );
-    return res.status(201).json({ id: result.insertId, nome, email });
+    const result = await CadastroModel.criar(nome, email);
+    return CadastroView.sucesso(res, 201, { id: result.insertId, nome, email });
   } catch (err) {
-    return res.status(500).json({ erro: 'Erro ao inserir cadastro' });
-  }
-};
-
-exports.listar = async (req, res) => {
-  try {
-    const [rows] = await db.query('SELECT * FROM cadastros ORDER BY id DESC');
-    return res.json(rows);
-  } catch (err) {
-    return res.status(500).json({ erro: 'Erro ao listar cadastros' });
+    return CadastroView.erro(res, 500, 'Erro ao criar cadastro');
   }
 };
 
 exports.atualizar = async (req, res) => {
   try {
+    const { id } = req.params;
     const { nome, email } = req.body;
-    const [result] = await db.query(
-      'UPDATE cadastros SET nome = ?, email = ? WHERE id = ?',
-      [nome, email, req.params.id]
-    );
+    const result = await CadastroModel.atualizar(id, nome, email);
     if (result.affectedRows === 0) {
-      return res.status(404).json({ erro: 'Cadastro não encontrado' });
+      return CadastroView.erro(res, 404, 'Cadastro não encontrado');
     }
-    return res.json({ mensagem: 'Cadastro atualizado com sucesso' });
+    return CadastroView.mensagem(res, 200, 'Cadastro atualizado com sucesso');
   } catch (err) {
-    return res.status(500).json({ erro: 'Erro ao atualizar cadastro' });
+    return CadastroView.erro(res, 500, 'Erro ao atualizar cadastro');
   }
 };
 
 exports.deletar = async (req, res) => {
   try {
-    const [result] = await db.query(
-      'DELETE FROM cadastros WHERE id = ?',
-      [req.params.id]
-    );
+    const { id } = req.params;
+    const result = await CadastroModel.deletar(id);
     if (result.affectedRows === 0) {
-      return res.status(404).json({ erro: 'Cadastro não encontrado' });
+      return CadastroView.erro(res, 404, 'Cadastro não encontrado');
     }
-    return res.json({ mensagem: 'Cadastro deletado com sucesso' });
+    return CadastroView.mensagem(res, 200, 'Cadastro deletado com sucesso');
   } catch (err) {
-    return res.status(500).json({ erro: 'Erro ao deletar cadastro' });
+    return CadastroView.erro(res, 500, 'Erro ao deletar cadastro');
   }
 };
